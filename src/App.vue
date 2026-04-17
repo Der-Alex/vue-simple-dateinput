@@ -23,7 +23,7 @@ const v5 = ref<Date | null>(null)
       <label style="display: block; margin-bottom: 4px">type="date" (locale)</label>
       <DateTimeInput v-model="v1" type="date" :placeholder="' '" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
-        v1 ? v1.toLocaleDateString() : '—'
+        v1 ? v1.toISOString() : '—'
       }}</span>
     </div>
 
@@ -31,7 +31,7 @@ const v5 = ref<Date | null>(null)
       <label style="display: block; margin-bottom: 4px">type="time" (locale)</label>
       <DateTimeInput v-model="v2" type="time" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
-        v2 ? v2.toLocaleTimeString() : '—'
+        v2 ? v2.toISOString() : '—'
       }}</span>
     </div>
 
@@ -39,7 +39,7 @@ const v5 = ref<Date | null>(null)
       <label style="display: block; margin-bottom: 4px">type="datetime" (locale)</label>
       <DateTimeInput v-model="v3" type="datetime" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
-        v3 ? v3.toLocaleString() : '—'
+        v3 ? v3.toISOString() : '—'
       }}</span>
     </div>
 
@@ -49,7 +49,7 @@ const v5 = ref<Date | null>(null)
       >
       <DateTimeInput v-model="v4" dateFormat="dd/mm/yyyy" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
-        v4 ? v4.toLocaleDateString() : '—'
+        v4 ? v4.toISOString() : '—'
       }}</span>
     </div>
 
@@ -59,7 +59,7 @@ const v5 = ref<Date | null>(null)
       >
       <DateTimeInput v-model="v5" dateFormat="MM/DD/YYYY h:mm:ss A" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
-        v5 ? v5.toLocaleString() : '—'
+        v5 ? v5.toISOString() : '—'
       }}</span>
     </div>
   </main>
