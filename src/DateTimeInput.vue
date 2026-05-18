@@ -80,62 +80,62 @@ const {
 .dt {
   display: inline-flex;
   align-items: baseline;
-  font-family: monospace;
+  font-family: var(--dt-font-family, monospace);
   font-size: inherit;
-  line-height: 1.5;
-  padding: 2px 6px;
-  border: 1px solid #aaa;
-  border-radius: 3px;
+  line-height: var(--dt-line-height, 1.5);
+  padding: var(--dt-padding, 2px 6px);
+  border: var(--dt-border, 1px solid #aaa);
+  border-radius: var(--dt-border-radius, 3px);
   cursor: text;
   user-select: none;
   outline: none;
 }
 
 .dt.focused {
-  border-color: #0066cc;
-  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+  border-color: var(--dt-focus-border-color, #0066cc);
+  box-shadow: var(--dt-focus-shadow, 0 0 0 2px rgba(0, 102, 204, 0.2));
 }
 
 .sep {
-  color: #888;
+  color: var(--dt-sep-color, #888);
 }
 
 .sep.gap {
-  margin: 0 0.3em;
+  margin: var(--dt-gap-margin, 0 0.3em);
 }
 
 .ch {
   min-width: 1ch;
-  white-space: pre; /* prevent space chars from collapsing */
+  white-space: pre;
 }
 
 .ch.cursor,
 .ampm.cursor {
-  background: #0066cc;
-  color: #fff;
-  border-radius: 1px;
-  outline: 1px solid #004499; /* always visible even when content is whitespace */
+  background: var(--dt-cursor-bg, #0066cc);
+  color: var(--dt-cursor-color, #fff);
+  border-radius: var(--dt-segment-radius, 1px);
+  outline: var(--dt-cursor-outline, 1px solid #004499);
 }
 
 .dt.all-selected .ch,
 .dt.all-selected .ampm {
-  background: #0066cc;
-  color: #fff;
-  border-radius: 1px;
+  background: var(--dt-selected-bg, #0066cc);
+  color: var(--dt-selected-color, #fff);
+  border-radius: var(--dt-segment-radius, 1px);
 }
 
 .clear-btn {
-  margin-left: 4px;
-  padding: 0 2px;
+  margin-left: var(--dt-clear-margin, 4px);
+  padding: var(--dt-clear-padding, 0 2px);
   border: none;
   background: none;
-  color: #888;
+  color: var(--dt-clear-color, #888);
   cursor: pointer;
   font: inherit;
   line-height: 1;
 }
 
 .clear-btn:hover {
-  color: #333;
+  color: var(--dt-clear-hover-color, #333);
 }
 </style>
