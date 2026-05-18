@@ -2,7 +2,9 @@
 import { useDateTimeInput } from './composables/useDateTimeInput'
 import type { DateTimeInputProps, LitSeg, AmpmSeg, EditSeg } from './types/dateTimeInput'
 
-const props = defineProps<DateTimeInputProps>()
+const props = withDefaults(defineProps<DateTimeInputProps>(), {
+  clearable: true,
+})
 
 const emit = defineEmits<{
   'update:modelValue': [value: Date | null]
@@ -11,6 +13,8 @@ const emit = defineEmits<{
 const {
   segments,
   focused,
+  hasValue,
+  isAllSelected,
   activeSegIdx,
   activeCursorPos,
   ariaLabel,
@@ -19,13 +23,14 @@ const {
   onFocus,
   onBlur,
   onKey,
+  clear,
 } = useDateTimeInput(props, emit)
 </script>
 
 <template>
   <div
     class="dt"
-    :class="{ focused }"
+    :class="{ focused, 'all-selected': isAllSelected }"
     tabindex="0"
     role="textbox"
     :aria-label="ariaLabel"
@@ -57,6 +62,17 @@ const {
         >
       </template>
     </template>
+
+    <button
+      v-if="props.clearable && hasValue"
+      type="button"
+      class="clear-btn"
+      tabindex="-1"
+      @mousedown.prevent
+      @click="clear"
+    >
+      <slot name="clear">x</slot>
+    </button>
   </div>
 </template>
 
@@ -99,5 +115,27 @@ const {
   color: #fff;
   border-radius: 1px;
   outline: 1px solid #004499; /* always visible even when content is whitespace */
+}
+
+.dt.all-selected .ch,
+.dt.all-selected .ampm {
+  background: #0066cc;
+  color: #fff;
+  border-radius: 1px;
+}
+
+.clear-btn {
+  margin-left: 4px;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: #888;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+.clear-btn:hover {
+  color: #333;
 }
 </style>

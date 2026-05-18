@@ -26,6 +26,7 @@ export function useDateTimeInput(
   const focused = ref(false)
   const activeSegIdx = ref(-1)
   const activeCursorPos = ref(0)
+  const isAllSelected = ref(false)
 
   // Prevents the modelValue watcher from clearing all segments when null is
   // emitted by our own tryEmit (e.g. after Delete). The watcher should only
@@ -220,6 +221,14 @@ export function useDateTimeInput(
     if (val > max) setVal(daySeg, max)
   }
 
+  const hasValue = computed(() =>
+    segments.value.some((seg) => {
+      if (isEdit(seg)) return seg.chars.some((c) => c !== '_')
+      if (isAmpm(seg)) return seg.value !== null
+      return false
+    }),
+  )
+
   const derivedType = computed<'date' | 'time' | 'datetime'>(() => {
     const hasDate = segments.value.some((s) => isEdit(s) && ['year', 'month', 'day'].includes(s.type))
     const hasTime = segments.value.some(
@@ -276,6 +285,7 @@ export function useDateTimeInput(
   }
 
   function selectField(segIdx: number, charPos: number) {
+    isAllSelected.value = false
     activeSegIdx.value = segIdx
     activeCursorPos.value = charPos
   }
@@ -290,6 +300,55 @@ export function useDateTimeInput(
 
   function onBlur() {
     focused.value = false
+    isAllSelected.value = false
+  }
+
+  function clear() {
+    isAllSelected.value = false
+    for (const seg of segments.value) {
+      if (isEdit(seg)) seg.chars = Array<string>(seg.width).fill('_')
+      else if (isAmpm(seg)) seg.value = null
+    }
+    _skipWatch = true
+    emit('update:modelValue', null)
+  }
+
+  function toDisplayString(): string {
+    return segments.value
+      .map((seg) => {
+        if (isEdit(seg)) return seg.chars.map((c) => (c === '_' ? seg.placeholder : c)).join('')
+        if (isAmpm(seg)) return ampmDisplay(seg)
+        return (seg as LitSeg).value
+      })
+      .join('')
+  }
+
+  async function copyToClipboard(): Promise<void> {
+    await navigator.clipboard.writeText(toDisplayString())
+  }
+
+  function parsePasted(text: string): void {
+    const d = new Date(text.trim())
+    if (!isNaN(d.getTime())) {
+      syncFromDate(d)
+      tryEmit()
+      return
+    }
+
+    const nums = text.match(/\d+/g)
+    if (!nums) return
+
+    const editSegs = segments.value.filter(isEdit)
+    for (let i = 0; i < Math.min(nums.length, editSegs.length); i++) {
+      const n = parseInt(nums[i]!, 10)
+      if (!isNaN(n)) setVal(editSegs[i]!, n)
+    }
+    tryEmit()
+  }
+
+  async function pasteFromClipboard(): Promise<void> {
+    const text = await navigator.clipboard.readText()
+    if (text) parsePasted(text)
   }
 
   function advanceCursor() {
@@ -429,8 +488,40 @@ export function useDateTimeInput(
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'Tab' || activeSegIdx.value === -1) return
+    if (e.key === 'Tab') return
+
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'a') {
+        e.preventDefault()
+        if (editIdxs.value.length > 0) {
+          isAllSelected.value = true
+          activeSegIdx.value = editIdxs.value[0]!
+          activeCursorPos.value = 0
+        }
+      } else if (e.key === 'c') {
+        e.preventDefault()
+        void copyToClipboard()
+      } else if (e.key === 'v') {
+        e.preventDefault()
+        void pasteFromClipboard()
+      }
+      return
+    }
+
+    if (activeSegIdx.value === -1) return
     e.preventDefault()
+
+    if (isAllSelected.value) {
+      isAllSelected.value = false
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        clear()
+        return
+      }
+      if (/^\d$/.test(e.key)) {
+        clear()
+        // fall through to typeDigit
+      }
+    }
 
     const seg = segments.value[activeSegIdx.value]
     const k = e.key
@@ -495,6 +586,8 @@ export function useDateTimeInput(
   return {
     segments,
     focused,
+    hasValue,
+    isAllSelected,
     activeSegIdx,
     activeCursorPos,
     ariaLabel,
@@ -503,5 +596,6 @@ export function useDateTimeInput(
     onFocus,
     onBlur,
     onKey,
+    clear,
   }
 }

@@ -53,4 +53,6 @@ export interface DateTimeInputProps {
    * A single space ' ' is valid – no trimming is applied.
    */
   placeholder?: string
+  /** Show the clear button. Defaults to true when omitted. */
+  clearable?: boolean
 }
