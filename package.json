@@ -1,23 +1,31 @@
 {
   "name": "vue-simple-dateinput",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "files": ["dist"],
+  "main": "./dist/vue-simple-dateinput.cjs",
+  "module": "./dist/vue-simple-dateinput.js",
+  "exports": {
+    ".": {
+      "import": "./dist/vue-simple-dateinput.js",
+      "require": "./dist/vue-simple-dateinput.cjs"
+    }
+  },
+  "types": "./dist/index.d.ts",
   "scripts": {
     "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
+    "build": "vite build && vue-tsc --project tsconfig.lib.json",
     "preview": "vite preview",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
-    "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/"
   },
-  "dependencies": {
-    "vue": "^3.5.31"
+  "peerDependencies": {
+    "vue": "^3.5.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
@@ -43,6 +51,7 @@
     "vite": "^8.0.3",
     "vite-plugin-vue-devtools": "^8.1.1",
     "vitest": "^4.1.2",
+    "vue": "^3.5.31",
     "vue-tsc": "^3.2.6"
   },
   "engines": {
