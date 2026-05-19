@@ -1,5 +1,12 @@
 import { ref, computed, onMounted, watch } from 'vue'
-import type { FieldType, EditSeg, AmpmSeg, LitSeg, Seg, DateTimeInputProps } from '../types/dateTimeInput'
+import type {
+  FieldType,
+  EditSeg,
+  AmpmSeg,
+  LitSeg,
+  Seg,
+  DateTimeInputProps,
+} from '../types/dateTimeInput'
 
 const FIELD_CFG: Record<FieldType, { width: number; min: number; max: number }> = {
   year: { width: 4, min: 1, max: 9999 },
@@ -43,24 +50,81 @@ export function useDateTimeInput(
     switch (token) {
       case 'YYYY':
       case 'yyyy':
-        return { type: 'year', chars: Array(4).fill('_'), placeholder: ph(defaultPh), width: 4, min: 1, max: 9999 }
+        return {
+          type: 'year',
+          chars: Array(4).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 4,
+          min: 1,
+          max: 9999,
+        }
       case 'MM':
-        return { type: 'month', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 1, max: 12 }
+        return {
+          type: 'month',
+          chars: Array(2).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 2,
+          min: 1,
+          max: 12,
+        }
       case 'DD':
       case 'dd':
-        return { type: 'day', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 1, max: 31 }
+        return {
+          type: 'day',
+          chars: Array(2).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 2,
+          min: 1,
+          max: 31,
+        }
       case 'HH':
-        return { type: 'hour', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 0, max: 23 }
+        return {
+          type: 'hour',
+          chars: Array(2).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 2,
+          min: 0,
+          max: 23,
+        }
       case 'hh':
       case 'h':
-        return { type: 'hour', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 1, max: 12, is12h: true }
+        return {
+          type: 'hour',
+          chars: Array(2).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 2,
+          min: 1,
+          max: 12,
+          is12h: true,
+        }
       case 'mm':
         return withHour
-          ? { type: 'minute', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 0, max: 59 }
-          : { type: 'month', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 1, max: 12 }
+          ? {
+              type: 'minute',
+              chars: Array(2).fill('_'),
+              placeholder: ph(defaultPh),
+              width: 2,
+              min: 0,
+              max: 59,
+            }
+          : {
+              type: 'month',
+              chars: Array(2).fill('_'),
+              placeholder: ph(defaultPh),
+              width: 2,
+              min: 1,
+              max: 12,
+            }
       case 'ss':
       case 's':
-        return { type: 'second', chars: Array(2).fill('_'), placeholder: ph(defaultPh), width: 2, min: 0, max: 59 }
+        return {
+          type: 'second',
+          chars: Array(2).fill('_'),
+          placeholder: ph(defaultPh),
+          width: 2,
+          min: 0,
+          max: 59,
+        }
       case 'A':
         return { type: 'ampm', value: null, placeholder: ph('_'), uppercase: true }
       case 'a':
@@ -101,12 +165,18 @@ export function useDateTimeInput(
       let prev: 'date' | 'time' | 'ampm' | null = null
       for (let j = i - 1; j >= 0; j--) {
         const s = sectionOf(result[j]!)
-        if (s) { prev = s; break }
+        if (s) {
+          prev = s
+          break
+        }
       }
       let next: 'date' | 'time' | 'ampm' | null = null
       for (let j = i + 1; j < result.length; j++) {
         const s = sectionOf(result[j]!)
-        if (s) { next = s; break }
+        if (s) {
+          next = s
+          break
+        }
       }
       if (prev && next && prev !== next) (seg as LitSeg).gap = true
     }
@@ -137,7 +207,12 @@ export function useDateTimeInput(
         if (p.type === 'day' || p.type === 'month' || p.type === 'year') {
           const ft = p.type as FieldType
           const cfg = FIELD_CFG[ft]
-          result.push({ type: ft, chars: Array<string>(cfg.width).fill('_'), placeholder: localePh, ...cfg })
+          result.push({
+            type: ft,
+            chars: Array<string>(cfg.width).fill('_'),
+            placeholder: localePh,
+            ...cfg,
+          })
         } else if (p.type === 'literal') {
           result.push({ type: 'literal', value: p.value })
         }
@@ -152,7 +227,12 @@ export function useDateTimeInput(
         if (i > 0) result.push({ type: 'literal', value: ':' })
         const ft = timeFields[i]!
         const cfg = FIELD_CFG[ft]
-        result.push({ type: ft, chars: Array<string>(cfg.width).fill('_'), placeholder: localePh, ...cfg })
+        result.push({
+          type: ft,
+          chars: Array<string>(cfg.width).fill('_'),
+          placeholder: localePh,
+          ...cfg,
+        })
       }
     }
 
@@ -184,12 +264,24 @@ export function useDateTimeInput(
       if (!isEdit(seg)) continue
       let v: number
       switch (seg.type) {
-        case 'year':   v = d.getFullYear(); break
-        case 'month':  v = d.getMonth() + 1; break
-        case 'day':    v = d.getDate(); break
-        case 'hour':   v = seg.is12h ? hour24 % 12 || 12 : hour24; break
-        case 'minute': v = d.getMinutes(); break
-        case 'second': v = d.getSeconds(); break
+        case 'year':
+          v = d.getFullYear()
+          break
+        case 'month':
+          v = d.getMonth() + 1
+          break
+        case 'day':
+          v = d.getDate()
+          break
+        case 'hour':
+          v = seg.is12h ? hour24 % 12 || 12 : hour24
+          break
+        case 'minute':
+          v = d.getMinutes()
+          break
+        case 'second':
+          v = d.getSeconds()
+          break
       }
       seg.chars = String(v).padStart(seg.width, '0').split('')
     }
@@ -201,7 +293,9 @@ export function useDateTimeInput(
   }
 
   function setVal(seg: EditSeg, v: number) {
-    seg.chars = String(Math.max(seg.min, Math.min(seg.max, v))).padStart(seg.width, '0').split('')
+    seg.chars = String(Math.max(seg.min, Math.min(seg.max, v)))
+      .padStart(seg.width, '0')
+      .split('')
   }
 
   function dayMax(): number {
@@ -230,7 +324,9 @@ export function useDateTimeInput(
   )
 
   const derivedType = computed<'date' | 'time' | 'datetime'>(() => {
-    const hasDate = segments.value.some((s) => isEdit(s) && ['year', 'month', 'day'].includes(s.type))
+    const hasDate = segments.value.some(
+      (s) => isEdit(s) && ['year', 'month', 'day'].includes(s.type),
+    )
     const hasTime = segments.value.some(
       (s) => (isEdit(s) && ['hour', 'minute', 'second'].includes(s.type)) || isAmpm(s),
     )
@@ -254,7 +350,9 @@ export function useDateTimeInput(
       v[seg.type] = n
     }
 
-    const hourSeg = segments.value.find((s) => isEdit(s) && s.type === 'hour') as EditSeg | undefined
+    const hourSeg = segments.value.find((s) => isEdit(s) && s.type === 'hour') as
+      | EditSeg
+      | undefined
     if (hourSeg?.is12h) {
       const ampmSeg = segments.value.find(isAmpm)
       if (ampmSeg) {
@@ -275,7 +373,10 @@ export function useDateTimeInput(
     } else if (dt === 'time') {
       emit('update:modelValue', new Date(1970, 0, 1, v.hour ?? 0, v.minute ?? 0, v.second ?? 0))
     } else {
-      emit('update:modelValue', new Date(v.year!, v.month! - 1, v.day!, v.hour ?? 0, v.minute ?? 0, v.second ?? 0))
+      emit(
+        'update:modelValue',
+        new Date(v.year!, v.month! - 1, v.day!, v.hour ?? 0, v.minute ?? 0, v.second ?? 0),
+      )
     }
   }
 
@@ -527,9 +628,13 @@ export function useDateTimeInput(
     const k = e.key
 
     if (seg && isAmpm(seg)) {
-      if (k.toLowerCase() === 'a') { seg.value = 'AM'; tryEmit() }
-      else if (k.toLowerCase() === 'p') { seg.value = 'PM'; tryEmit() }
-      else if (k === 'ArrowUp' || k === 'ArrowDown') adjustField(1)
+      if (k.toLowerCase() === 'a') {
+        seg.value = 'AM'
+        tryEmit()
+      } else if (k.toLowerCase() === 'p') {
+        seg.value = 'PM'
+        tryEmit()
+      } else if (k === 'ArrowUp' || k === 'ArrowDown') adjustField(1)
       else if (k === 'ArrowLeft') moveCursorLeft()
       else if (k === 'ArrowRight') moveCursorRight()
       else if (k === 'Backspace') doBackspace()

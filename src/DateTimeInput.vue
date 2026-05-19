@@ -4,6 +4,7 @@ import type { DateTimeInputProps, LitSeg, AmpmSeg, EditSeg } from './types/dateT
 
 const props = withDefaults(defineProps<DateTimeInputProps>(), {
   clearable: true,
+  clearLabel: 'Clear',
 })
 
 const emit = defineEmits<{
@@ -64,11 +65,13 @@ const {
     </template>
 
     <button
-      v-if="props.clearable && hasValue"
+      v-if="clearable"
       type="button"
       class="clear-btn"
-      tabindex="-1"
+      :class="{ show: hasValue, 'keep-clear-space': keepClearSpace }"
+      :aria-label="clearLabel"
       @mousedown.prevent
+      @keydown.stop
       @click="clear"
     >
       <slot name="clear">x</slot>
@@ -78,30 +81,59 @@ const {
 
 <style scoped>
 .dt {
+  --_dt-primary: #0066cc;
+  --_dt-padding-block: 2px;
+  --_dt-padding-inline: 6px;
+  --_dt-gap-margin-block: 0;
+  --_dt-gap-margin-inline: 6px;
+  --_dt-clear-padding-block: 2px;
+  --_dt-clear-padding-inline: 2px;
+  --_dt-clear-margin-start: 4px;
+  --_dt-clear-margin-end: 2px;
+
+  --_dt-font-family: monospace;
+  --_dt-line-height: 1.5;
+  --_dt-padding: var(--_dt-padding-block) var(--dt-padding-inline);
+  --_dt-border: 1px solid #aaa;
+  --_dt-border-radius: 0;
+  --_dt-focus-border-color: var(--_dt-primary);
+  --_dt-focus-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+  --_dt-sep-color: #888;
+  --_dt-gap-margin: var(--_dt-gap-margin-block) var(--_dt-gap-margin-inline);
+  --_dt-cursor-bg: var(--_dt-primary);
+  --_dt-cursor-color: #fff;
+  --_dt-segment-radius: 0;
+  --_dt-selected-bg: var(--_dt-primary);
+  --_dt-selected-color: #fff;
+  --_dt-clear-padding: var(--_dt-clear-padding-block) var(--_dt-clear-padding-inline);
+  --_dt-clear-color: #888;
+  --_dt-clear-hover-color: #333;
+
   display: inline-flex;
   align-items: baseline;
-  font-family: var(--dt-font-family, monospace);
+  font-family: var(--dt-font-family, var(--_dt-font-family));
   font-size: inherit;
-  line-height: var(--dt-line-height, 1.5);
-  padding: var(--dt-padding, 2px 6px);
+  line-height: var(--dt-line-height, var(--_dt-line-height));
+  padding: var(--dt-padding, var(--_dt-padding));
   border: var(--dt-border, 1px solid #aaa);
-  border-radius: var(--dt-border-radius, 3px);
+  border-radius: var(--dt-border-radius, var(--_dt-border-radius));
   cursor: text;
   user-select: none;
   outline: none;
 }
 
 .dt.focused {
-  border-color: var(--dt-focus-border-color, #0066cc);
-  box-shadow: var(--dt-focus-shadow, 0 0 0 2px rgba(0, 102, 204, 0.2));
+  border-color: var(--dt-focus-border-color, var(--_dt-focus-border-color));
+  box-shadow: var(--dt-focus-shadow, var(--_dt-focus-shadow));
 }
 
 .sep {
-  color: var(--dt-sep-color, #888);
+  color: var(--dt-sep-color, var(--_dt-sep-color));
 }
 
+/* gap between date, time and am/pm */
 .sep.gap {
-  margin: var(--dt-gap-margin, 0 0.3em);
+  margin: var(--dt-gap-margin, var(--_dt-gap-margin));
 }
 
 .ch {
@@ -111,31 +143,50 @@ const {
 
 .ch.cursor,
 .ampm.cursor {
-  background: var(--dt-cursor-bg, #0066cc);
-  color: var(--dt-cursor-color, #fff);
-  border-radius: var(--dt-segment-radius, 1px);
-  outline: var(--dt-cursor-outline, 1px solid #004499);
+  background: var(--dt-cursor-bg, var(--_dt-cursor-bg));
+  color: var(--dt-cursor-color, var(--_dt-cursor-color));
+  border-radius: var(--dt-segment-radius, var(--_dt-segment-radius));
 }
 
-.dt.all-selected .ch,
-.dt.all-selected .ampm {
-  background: var(--dt-selected-bg, #0066cc);
-  color: var(--dt-selected-color, #fff);
-  border-radius: var(--dt-segment-radius, 1px);
+.dt.all-selected {
+  .ch,
+  .ampm,
+  .sep {
+    background: var(--dt-selected-bg, var(--_dt-selected-bg));
+    color: var(--dt-selected-color, var(--_dt-selected-color));
+    border-radius: var(--dt-segment-radius, var(--_dt-segment-radius));
+  }
 }
 
 .clear-btn {
-  margin-left: var(--dt-clear-margin, 4px);
-  padding: var(--dt-clear-padding, 0 2px);
+  margin-inline: var(--dt-clear-margin-start, var(--_dt-clear-margin-start))
+    var(--dt-clear-margin-end, var(--_dt-clear-margin-end));
+  padding: var(--dt-clear-padding, var(--_dt-clear-padding));
   border: none;
   background: none;
-  color: var(--dt-clear-color, #888);
+  color: var(--dt-clear-color, var(--_dt-clear-color));
   cursor: pointer;
   font: inherit;
   line-height: 1;
-}
+  display: none;
+  visibility: hidden;
 
-.clear-btn:hover {
-  color: var(--dt-clear-hover-color, #333);
+  &.show {
+    visibility: visible;
+    display: inline;
+  }
+
+  &.keep-clear-space {
+    display: inline;
+  }
+
+  &:hover,
+  &:focus {
+    color: var(--dt-clear-hover-color, var(--_dt-clear-hover-color));
+  }
+  &:focus {
+    outline: 2px solid var(--dt-focus-border-color, var(--_dt-focus-border-color));
+    border-radius: var(--dt-border-radius, var(--_dt-border-radius));
+  }
 }
 </style>

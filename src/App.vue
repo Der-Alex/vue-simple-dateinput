@@ -19,9 +19,9 @@ const v5 = ref<Date | null>(null)
       gap: 1.5rem;
     "
   >
-    <div>
+    <div style="font-size: 2rem">
       <label style="display: block; margin-bottom: 4px">type="date" (locale)</label>
-      <DateTimeInput v-model="v1" type="date" :placeholder="' '" />
+      <DateTimeInput v-model="v1" type="date" :placeholder="' '" :keepClearSpace="true" />
       <span style="margin-left: 1rem; color: #555; font-size: 0.9rem">{{
         v1 ? v1.toISOString() : '—'
       }}</span>

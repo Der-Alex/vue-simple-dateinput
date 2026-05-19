@@ -55,4 +55,6 @@ export interface DateTimeInputProps {
   placeholder?: string
   /** Show the clear button. Defaults to true when omitted. */
   clearable?: boolean
+  clearLabel?: string
+  keepClearSpace?: boolean
 }
